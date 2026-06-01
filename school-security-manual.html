@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>학교용 보안업무 실무편람</title>
+<style>
+  :root {
+    --primary: #1a4f8a;
+    --primary-light: #2e75b6;
+    --primary-pale: #deeaf1;
+    --accent: #c55a11;
+    --accent-light: #f4b183;
+    --green: #375623;
+    --green-light: #e2efda;
+    --red: #922b21;
+    --red-light: #fce8e6;
+    --yellow-light: #fff9e6;
+    --gray: #595959;
+    --gray-light: #f2f2f2;
+    --border: #d0d7de;
+    --white: #ffffff;
+    --shadow: 0 2px 12px rgba(0,0,0,0.09);
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Malgun Gothic', '맑은 고딕', sans-serif; background: #f0f4f8; color: #222; font-size: 14px; }
+
+  /* ── 헤더 ── */
+  header {
+    background: linear-gradient(135deg, #0d2d5e 0%, #1a4f8a 60%, #2e75b6 100%);
+    color: white; padding: 28px 40px 24px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 12px;
+  }
+  header h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; }
+  header p { font-size: 12px; opacity: 0.75; margin-top: 4px; }
+  .badge { background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.3);
+    padding: 4px 12px; border-radius: 20px; font-size: 11px; white-space: nowrap; }
+
+  /* ── 빠른 안내 바 ── */
+  .quick-bar {
+    background: var(--white); border-bottom: 1px solid var(--border);
+    padding: 10px 40px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center;
+  }
+  .quick-bar span { font-size: 12px; color: var(--gray); margin-right: 4px; }
+  .q-btn {
+    padding: 5px 14px; border-radius: 20px; border: 1.5px solid var(--primary-light);
+    background: var(--white); color: var(--primary); font-size: 12px; cursor: pointer;
+    transition: all .2s; font-family: inherit;
+  }
+  .q-btn:hover, .q-btn.active { background: var(--primary); color: white; }
+
+  /* ── 레이아웃 ── */
+  .layout { display: flex; min-height: calc(100vh - 130px); }
+
+  /* ── 사이드바 ── */
+  nav {
+    width: 220px; min-width: 220px; background: var(--white);
+    border-right: 1px solid var(--border); padding: 20px 0;
+    position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  }
+  nav .nav-label { font-size: 10px; color: #999; padding: 12px 20px 4px; letter-spacing: 1px; text-transform: uppercase; }
+  nav a {
+    display: flex; align-items: center; gap: 8px;
+    padding: 9px 20px; color: var(--gray); text-decoration: none;
+    font-size: 13px; border-left: 3px solid transparent; transition: all .15s;
+  }
+  nav a:hover { background: var(--primary-pale); color: var(--primary); }
+  nav a.active { background: var(--primary-pale); color: var(--primary); border-left-color: var(--primary); font-weight: 600; }
+  nav a .icon { font-size: 15px; width: 20px; text-align: center; }
+
+  /* ── 메인 콘텐츠 ── */
+  main { flex: 1; padding: 28px 36px; overflow-y: auto; }
+
+  /* ── 섹션 ── */
+  .section { display: none; }
+  .section.active { display: block; }
+  .section-title { font-size: 20px; font-weight: 700; color: var(--primary); margin-bottom: 20px;
+    padding-bottom: 10px; border-bottom: 2px solid var(--primary-pale); display: flex; align-items: center; gap: 10px; }
+
+  /* ── 카드 그리드 ── */
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-bottom: 24px; }
+  .card {
+    background: var(--white); border-radius: var(--radius); border: 1px solid var(--border);
+    padding: 20px; cursor: pointer; transition: all .2s; box-shadow: var(--shadow);
+    position: relative; overflow: hidden;
+  }
+  .card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--primary); }
+  .card.green::before { background: #375623; }
+  .card.orange::before { background: var(--accent); }
+  .card.red::before { background: var(--red); }
+  .card.teal::before { background: #1f6b75; }
+  .card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.12); }
+  .card-icon { font-size: 28px; margin-bottom: 10px; }
+  .card-title { font-size: 14px; font-weight: 700; color: var(--primary); margin-bottom: 6px; }
+  .card.green .card-title { color: #375623; }
+  .card.orange .card-title { color: var(--accent); }
+  .card.red .card-title { color: var(--red); }
+  .card.teal .card-title { color: #1f6b75; }
+  .card-desc { font-size: 12px; color: var(--gray); line-height: 1.6; }
+  .card-arrow { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: #ccc; font-size: 18px; }
+
+  /* ── 아코디언 ── */
+  .accordion { margin-bottom: 10px; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); background: var(--white); }
+  .acc-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 18px; cursor: pointer; user-select: none;
+    font-weight: 600; font-size: 14px; background: var(--white);
+    transition: background .15s; gap: 10px;
+  }
+  .acc-head:hover { background: var(--primary-pale); }
+  .acc-head.open { background: var(--primary); color: white; }
+  .acc-head .acc-icon { font-size: 16px; width: 24px; }
+  .acc-arrow { font-size: 12px; transition: transform .2s; }
+  .acc-head.open .acc-arrow { transform: rotate(180deg); }
+  .acc-body { display: none; padding: 18px; border-top: 1px solid var(--border); }
+  .acc-body.open { display: block; }
+
+  /* ── 표 ── */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 12px 0; }
+  th { background: var(--primary); color: white; padding: 9px 12px; text-align: left; font-weight: 600; }
+  td { padding: 8px 12px; border-bottom: 1px solid var(--border); vertical-align: top; line-height: 1.6; }
+  tr:last-child td { border-bottom: none; }
+  tr:nth-child(even) td { background: var(--gray-light); }
+
+  /* ── 알림 박스 ── */
+  .alert { border-radius: 8px; padding: 12px 16px; margin: 12px 0; font-size: 13px; line-height: 1.7; display: flex; gap: 10px; }
+  .alert-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+  .alert.info { background: var(--primary-pale); border-left: 4px solid var(--primary); }
+  .alert.warn { background: var(--yellow-light); border-left: 4px solid #d4a017; }
+  .alert.danger { background: var(--red-light); border-left: 4px solid var(--red); }
+  .alert.success { background: var(--green-light); border-left: 4px solid var(--green); }
+
+  /* ── 리스트 ── */
+  .list { list-style: none; padding: 0; }
+  .list li { padding: 6px 0 6px 20px; position: relative; font-size: 13px; line-height: 1.7; border-bottom: 1px dashed #eee; }
+  .list li:last-child { border-bottom: none; }
+  .list li::before { content: '▸'; color: var(--primary); position: absolute; left: 0; }
+
+  /* ── 스텝 ── */
+  .steps { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; align-items: center; }
+  .step { background: var(--primary); color: white; border-radius: 8px; padding: 8px 14px; font-size: 12px; font-weight: 600; text-align: center; min-width: 90px; }
+  .step small { display: block; font-weight: 400; opacity: 0.85; margin-top: 2px; }
+  .step-arrow { color: var(--primary); font-size: 18px; }
+
+  /* ── 캘린더 ── */
+  .cal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin: 12px 0; }
+  .cal-card { background: var(--white); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .cal-head { background: var(--primary); color: white; padding: 8px 12px; font-size: 12px; font-weight: 700; }
+  .cal-head.green { background: #375623; }
+  .cal-head.orange { background: var(--accent); }
+  .cal-head.gray { background: #555; }
+  .cal-body { padding: 10px 12px; font-size: 12px; line-height: 1.8; }
+
+  /* ── 체크리스트 ── */
+  .check-item {
+    display: flex; align-items: flex-start; gap: 10px; padding: 9px 12px;
+    border-bottom: 1px solid var(--border); font-size: 13px; line-height: 1.6;
+  }
+  .check-item:last-child { border-bottom: none; }
+  .check-item input[type=checkbox] { width: 16px; height: 16px; margin-top: 2px; accent-color: var(--primary); flex-shrink: 0; cursor: pointer; }
+  .check-item label { cursor: pointer; }
+  .check-item.checked label { text-decoration: line-through; color: #999; }
+  .check-section-title { font-weight: 700; color: var(--primary); padding: 10px 12px 4px; font-size: 12px; background: var(--primary-pale); }
+
+  /* ── 홈 요약 카드 ── */
+  .home-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; margin-bottom: 24px; }
+  .home-card {
+    background: var(--white); border-radius: var(--radius); border: 1px solid var(--border);
+    padding: 18px 20px; box-shadow: var(--shadow); cursor: pointer; transition: all .2s;
+  }
+  .home-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.11); }
+  .home-card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .home-card-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+  .bg-blue { background: #deeaf1; }
+  .bg-green { background: #e2efda; }
+  .bg-orange { background: #fce4d6; }
+  .bg-red { background: #fce8e6; }
+  .bg-teal { background: #d6eaf8; }
+  .bg-purple { background: #ede7f6; }
+  .home-card-title { font-size: 15px; font-weight: 700; color: var(--primary); }
+  .home-card-sub { font-size: 12px; color: var(--gray); margin-top: 2px; }
+  .home-card-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+  .tag { padding: 2px 8px; border-radius: 12px; font-size: 11px; background: var(--primary-pale); color: var(--primary); }
+
+  /* ── 검색 ── */
+  .search-bar { display: flex; gap: 8px; margin-bottom: 20px; }
+  .search-bar input { flex: 1; padding: 9px 14px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 13px; font-family: inherit; outline: none; }
+  .search-bar input:focus { border-color: var(--primary-light); }
+  .search-bar button { padding: 9px 18px; background: var(--primary); color: white; border: none; border-radius: 8px; cursor: pointer; font-family: inherit; font-size: 13px; }
+
+  /* ── 진행률 ── */
+  .progress-bar { background: #e0e0e0; border-radius: 10px; height: 8px; margin: 4px 0 16px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--primary); border-radius: 10px; transition: width .4s; }
+
+  /* ── 반응형 ── */
+  @media (max-width: 768px) {
+    nav { display: none; }
+    main { padding: 16px; }
+    header { padding: 16px 20px; }
+    .quick-bar { padding: 10px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🔒 경기도 학교 보안업무 실무편람</h1>
+    <p>교육부 보안업무편람(2024.4.) 내용 반영 · 전체 교직원용</p>
+  </div>
+  <span class="badge">2024년 경기도교육청</span>
+</header>
+
+<div class="quick-bar">
+  <span>바로가기:</span>
+  <button class="q-btn active" onclick="showSection('home')">🏠 홈</button>
+  <button class="q-btn" onclick="showSection('s1')">총칙</button>
+  <button class="q-btn" onclick="showSection('s2')">인원보안</button>
+  <button class="q-btn" onclick="showSection('s3')">문서보안</button>
+  <button class="q-btn" onclick="showSection('s4')">시설보안</button>
+  <button class="q-btn" onclick="showSection('s5')">보안교육</button>
+  <button class="q-btn" onclick="showSection('s6')">보안사고</button>
+  <button class="q-btn" onclick="showSection('check')">✅ 체크리스트</button>
+  <button class="q-btn" onclick="showSection('cal')">📅 연간일정</button>
+</div>
+
+<div class="layout">
+  <nav>
+    <div class="nav-label">메뉴</div>
+    <a href="#" class="active" onclick="showSection('home'); return false;"><span class="icon">🏠</span> 홈</a>
+    <a href="#" onclick="showSection('s1'); return false;"><span class="icon">📋</span> 제1장 총칙</a>
+    <a href="#" onclick="showSection('s2'); return false;"><span class="icon">👤</span> 제2장 인원보안</a>
+    <a href="#" onclick="showSection('s3'); return false;"><span class="icon">📄</span> 제3장 문서보안</a>
+    <a href="#" onclick="showSection('s4'); return false;"><span class="icon">🏢</span> 제4장 시설보안</a>
+    <a href="#" onclick="showSection('s5'); return false;"><span class="icon">🎓</span> 제5장 보안교육</a>
+    <a href="#" onclick="showSection('s6'); return false;"><span class="icon">🚨</span> 제6장 보안사고</a>
+    <div class="nav-label">부록</div>
+    <a href="#" onclick="showSection('check'); return false;"><span class="icon">✅</span> 자체점검 체크리스트</a>
+    <a href="#" onclick="showSection('cal'); return false;"><span class="icon">📅</span> 연간 업무 일정</a>
+  </nav>
+
+  <main>
+
+    <!-- ══════════ 홈 ══════════ -->
+    <div id="home" class="section active">
+      <div class="section-title">🔒 학교 보안업무 한눈에 보기</div>
+
+      <div class="alert info">
+        <span class="alert-icon">ℹ️</span>
+        <div>각 카드를 클릭하면 해당 장의 상세 내용으로 이동합니다. 상단 빠른 버튼 또는 좌측 메뉴로도 이동할 수 있습니다.</div>
+      </div>
+
+      <div class="home-grid">
+        <div class="home-card" onclick="showSection('s1')">
+          <div class="home-card-header">
+            <div class="home-card-icon bg-blue">📋</div>
+            <div>
+              <div class="home-card-title">제1장 · 총칙</div>
+              <div class="home-card-sub">보안의 의의 · 법규 · 학교 보안 체계</div>
+            </div>
+          </div>
+          <div class="home-card-tags">
+            <span class="tag">보안 정의</span><span class="tag">관련 법규</span><span class="tag">보안 체계</span>
+          </div>
+        </div>
+
+        <div class="home-card" onclick="showSection('s2')">
+          <div class="home-card-header">
+            <div class="home-card-icon bg-green">👤</div>
+            <div>
+              <div class="home-card-title" style="color:#375623">제2장 · 인원보안</div>
+              <div class="home-card-sub">보안담당관 · 비밀취급인가 · 임시직원</div>
+            </div>
+          </div>
+          <div class="home-card-tags">
+            <span class="tag" style="background:#e2efda;color:#375623">인가 절차</span>
+            <span class="tag" style="background:#e2efda;color:#375623">서약서</span>
+            <span class="tag" style="background:#e2efda;color:#375623">임시직원</span>
+          </div>
+        </div>
+
+        <div class="home-card" onclick="showSection('s3')">
+          <div class="home-card-header">
+            <div class="home-card-icon bg-orange">📄</div>
+            <div>
+              <div class="home-card-title" style="color:#c55a11">제3장 · 문서보안</div>
+              <div class="home-card-sub">비밀 분류 · 보관 · 접수·발송 · 대외비</div>
+            </div>
+          </div>
+          <div class="home-card-tags">
+            <span class="tag" style="background:#fce4d6;color:#c55a11">Ⅱ·Ⅲ급 비밀</span>
+            <span class="tag" style="background:#fce4d6;color:#c55a11">대외비</span>
+            <span class="tag" style="background:#fce4d6;color:#c55a11">예고문</span>
+          </div>
+        </div>
+
+        <div class="home-card" onclick="showSection('s4')">
+          <div class="home-card-header">
+            <div class="home-card-icon bg-teal">🏢</div>
+            <div>
+              <div class="home-card-title" style="color:#1f6b75">제4장 · 시설보안</div>
+              <div class="home-card-sub">보호지역 · 출입통제 · 영상회의 보안</div>
+            </div>
+          </div>
+          <div class="home-card-tags">
+            <span class="tag" style="background:#d6eaf8;color:#1f6b75">제한구역</span>
+            <span class="tag" style="background:#d6eaf8;color:#1f6b75">통제구역</span>
+            <span class="tag" style="background:#d6eaf8;color:#1f6b75">영상회의</span>
+          </div>
+        </div>
+
+        <div class="home-card" onclick="showSection('s5')">
+          <div class="home-card-header">
+            <div class="home-card-icon bg-purple">🎓</div>
+            <div>
+              <div class="home-card-title" style="color:#5b3fa0">제5장 · 보안교육</div>
+              <div class="home-card-sub">정기교육 · 진단의 날 · 보안점검</div>
+            </div>
+          </div>
+          <div class="home-card-tags">
+            <span class="tag" style="background:#ede7f6;color:#5b3fa0">반기 1회</span>
+            <span class="tag" style="background:#ede7f6;color:#5b3fa0">신규자 5일</span>
+            <span class="tag" style="background:#ede7f6;color:#5b3fa0">진단의 날</span>
+          </div>
+        </div>
+
+        <div class="home-card" onclick="showSection('s6')">
+          <div class="home-card-header">
+            <div class="home-card-icon bg-red">🚨</div>
+            <div>
+              <div class="home-card-title" style="color:#922b21">제6장 · 보안사고</div>
+              <div class="home-card-sub">사고 유형 · 보고 절차</div>
+            </div>
+          </div>
+          <div class="home-card-tags">
+            <span class="tag" style="background:#fce8e6;color:#922b21">즉시 보고</span>
+            <span class="tag" style="background:#fce8e6;color:#922b21">비공개</span>
+            <span class="tag" style="background:#fce8e6;color:#922b21">징계</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 핵심 요약 -->
+      <div class="section-title" style="margin-top:8px">⚡ 모든 교직원이 꼭 알아야 할 핵심</div>
+      <div class="card-grid">
+        <div class="card orange" onclick="showSection('s3')">
+          <div class="card-icon">📂</div>
+          <div class="card-title">비밀문서는 이중 캐비닛에</div>
+          <div class="card-desc">Ⅱ·Ⅲ급 비밀은 잠금장치가 있는 철제 이중 캐비닛에 보관. 일반문서와 혼합 금지.</div>
+          <span class="card-arrow">›</span>
+        </div>
+        <div class="card green" onclick="showSection('s3')">
+          <div class="card-icon">🗑️</div>
+          <div class="card-title">문서는 반드시 파쇄 후 폐기</div>
+          <div class="card-desc">이면지함·쓰레기통에 중요문서 방치 금지. 비밀 원본은 파기 불가 — 이관만 가능.</div>
+          <span class="card-arrow">›</span>
+        </div>
+        <div class="card" onclick="showSection('s5')">
+          <div class="card-icon">📚</div>
+          <div class="card-title">보안교육 반기 1회 이상</div>
+          <div class="card-desc">전 교직원 대상 반기별 1회 이상 정기 보안교육 실시. 신규·전입자는 5일 이내.</div>
+          <span class="card-arrow">›</span>
+        </div>
+        <div class="card red" onclick="showSection('s6')">
+          <div class="card-icon">🚨</div>
+          <div class="card-title">사고 발생 시 즉시 보고</div>
+          <div class="card-desc">비밀 누설·분실 등 보안사고 발생 즉시 보안담당관에게 보고. 은닉 시 징계.</div>
+          <span class="card-arrow">›</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ 제1장 총칙 ══════════ -->
+    <div id="s1" class="section">
+      <div class="section-title">📋 제1장 · 총칙</div>
+
+      <div class="accordion">
+        <div class="acc-head open" onclick="toggleAcc(this)">
+          <span><span class="acc-icon">📖</span> 보안의 의의와 목적</span>
+          <span class="acc-arrow">▼</span>
+        </div>
+        <div class="acc-body open">
+          <p style="font-size:13px;line-height:1.8;margin-bottom:12px">보안이란 국가안전보장상 보호가 필요한 <strong>비밀·문서·자재·인원·시설·지역 등</strong>을 국내·외적의 침해행위 및 각종 재해로부터 보호하기 위한 일체의 <strong>예방적 방위수단 및 활동</strong>입니다.</p>
+          <table>
+            <tr><th>목적</th><th>내용</th></tr>
+            <tr><td>① 인명·재산 보호</td><td>각종 위해행위로부터 국민의 생명과 재산 보호</td></tr>
+            <tr><td>② 시설·기능 유지</td><td>각종 파괴행위로부터 국가의 시설 및 기능 유지</td></tr>
+          </table>
+          <table style="margin-top:12px">
+            <tr><th>종류</th><th>내용</th></tr>
+            <tr><td><strong>인원보안</strong></td><td>신원조사, 비밀취급 인가·해제 등 인원 관리</td></tr>
+            <tr><td><strong>문서보안</strong></td><td>비밀문서 분류·보관·관리하여 누설 방지</td></tr>
+            <tr><td><strong>시설보안</strong></td><td>국가비밀·암호자재 보호를 위한 보호지역 관리</td></tr>
+            <tr><td><strong>정보보안</strong></td><td>정보통신망을 통한 비밀 누설 방지, 사이버 위협 대응</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="accordion">
+        <div class="acc-head" onclick="toggleAcc(this)">
+          <span><span class="acc-icon">📜</span> 관련 법규</span>
+          <span class="acc-arrow">▼</span>
+        </div>
+        <div class="acc-body">
+          <table>
+            <tr><th>구분</th><th>법령명</th><th>비고</th></tr>
+            <tr><td>대통령령</td><td>보안업무규정 (제31354호, 2021.1.1.)</td><td></td></tr>
+            <tr><td>대통령훈령</td><td>보안업무규정 시행규칙 (제450호, 2022.11.18.)</td><td></td></tr>
+            <tr><td>교육부훈령</td><td>교육부 보안업무규정 시행세칙 (제453호, 2023.9.1.)</td><td>2024 반영</td></tr>
+            <tr><td>경기도교육청</td><td>경기도교육청 보안업무 시행요령 (2020.10.5.)</td><td></td></tr>
+            <tr><td>법률</td><td>공공기록물 관리에 관한 법률 (제19408호, 2023.11.17.)</td><td></td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="accordion">
+        <div class="acc-head" onclick="toggleAcc(this)">
+          <span><span class="acc-icon">🏫</span> 학교 보안관리 체계</span>
+          <span class="acc-arrow">▼</span>
+        </div>
+        <div class="acc-body">
+          <table>
+            <tr><th>직위</th><th>역할</th><th>비고</th></tr>
+            <tr><td><strong>교장</strong></td><td>보안업무 전반 최고 지휘·감독, 비밀취급 인가권 행사</td><td></td></tr>
+            <tr><td><strong>보안담당관</strong></td><td>보안업무 전반 감사·감독, 보안교육·점검, 비밀소유 현황 조사<br>→ 교장이 소속 직원 중 지정 (초등·중학교 교감)</td><td>임용과 동시</td></tr>
+            <tr><td><strong>분임보안담당관</strong></td><td>보안담당관 지휘·감독 하에 소속 부서 내 보안업무 수행</td><td>각 부서장</td></tr>
+            <tr><td><strong>비밀보관책임자(정·부)</strong></td><td>비밀 도난·누설·손괴 방지, 비밀관리기록부 기록·유지<br>정책임자: 교감(또는 보안담당부서장)</td><td></td></tr>
+            <tr><td><strong>전체 교직원</strong></td><td>비밀·대외비 보안 준수 의무, 보안사고 발생 시 즉시 보고</td><td></td></tr>
+          </table>
+          <div class="alert info" style="margin-top:12px">
+            <span class="alert-icon">ℹ️</span>
+            <div>학교는 보안심사위원회 설치 대상에서 <strong>제외</strong>됩니다. 다만, 필요 시 구성할 수 있습니다.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ 제2장 인원보안 ══════════ -->
+    <div id="s2" class="section">
+      <div class="section-title">👤 제2장 · 인원보안</div>
+
+      <div class="accordion">
+        <div class="acc-head open" onclick="toggleAcc(this)">
+          <span><span class="acc-icon">🎯</span> 보안담당관 · 분임보안담당관</span>
+          <span class="acc-arrow">▼</span>
+        </div>
+        <div class="acc-body open">
+          <table>
+            <tr><th>학교 유형</th><th>보안담당관</th><th>분임보안담당관</th></tr>
+            <tr><td>중·고등학교</td><td>보안업무 담당 부서장</td><td>각 부서장</td></tr>
+            <tr><td>초등학교<br>(담당 부서장 없는 경우)</td><td><strong>교감</strong></td><td>각 부서장</td></tr>
+          </table>
+          <div style="margin-top:14px"><strong style="font-size:13px">📌 보안담당관 주요 임무</strong></div>
+          <ul class="list" style="margin-top:8px">
+            <li>보안업무 계획조정 및 감독 총괄</li>
+            <li>보안교육 실시 (전 직원 반기별 1회 이상, 신규·전입자 5일 이내)</li>
+            <li>비밀소유 현황 조사 (연 2회: 6월, 12월)</li>
+            <li>비밀취급인가자 관리 및 현황 조사</li>
+            <li>비밀취급인가자 서약 집행</li>
+            <li>보안감사 및 자체 보안점검 (연 2회 이상)</li>
+            <li>사이버·보안 진단의 날 운영 (매월 세 번째 수요일) — 교육감 승인 시 생략 가능</li>
+            <li>암호자재 배부·회수 및 월 1회 점검</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="accordion">
+        <div class="acc-head" onclick="toggleAcc(this)">
+          <span><span class="acc-icon">🔑</span> 비밀·암호자재취급 인가 절차</span>
+          <span class="acc-arrow">▼</span>
+        </div>
+        <div class="acc-body">
+          <div class="alert info">
+            <span class="alert-icon">ℹ️</span>
+            <div>직책상 비밀을 <strong>항상 사무적으로 취급</strong>하는 사람에 한정하여 최소 인원으로 인가합니다.</div>
+          </div>
+          <table style="margin-top:12px">
+            <tr><th>인가 등급</th><th>주요 대상</th></tr>
+            <tr><td><strong>Ⅱ급</strong></td><td>교장 · 비밀보관 정·부 책임공무원 · 보안업무 담당 공무원 · 문서수발 담당</td></tr>
+            <tr><td><strong>Ⅲ급</strong></td><td>인가권자가 필요하다고 인정하는 자</td></tr>
+          </table>
+
+          <div style="margin-top:16px"><strong style="font-size:13px">📋 인가 절차</strong></div>
+          <div class="steps" style="margin-top:10px">
+            <div class="step">① 사유 발생<small>인사발령 등</small></div>
+            <span class="step-arrow">→</span>
+            <div class="step">② 인가 요청<small>요청서+서약서+사진</small></div>
+            <span class="step-arrow">→</span>
+            <div class="step">③ 검토·결정<small>보안담당관</small></div>
+            <span class="step-arrow">→</span>
+            <div class="step">④ 서약·교육<small>기초 보안교육</small></div>
+            <span class="step-arrow">→</span>
+            <div class="step">⑤ 인가증 발급<small>수령자 날인 필수</small></div>
+          </div>
+
+          <div style="margin-top:16px"><strong style="font-size:13px">📌 인가 해제</strong></div>
+          <ul class="list" style="margin-top:8px">
+            <li>전출·전보·퇴직 시 자동 해제 → 인가증 즉시 원본 반납</li>
+            <li>인가증 분실 시 지체 없이 분실사유서 제출 → 경고 조치</li>
+            <li>해제 시 서약 내용(비밀 누설 금지) 재고지</li>
+          </ul>
+
+          <div class="alert warn" style="margin-top:12px">
+            <span class="alert-icon">⚠️</span>
+            <div><strong>자주 발생하는 지적사례</strong><br>
+            · 인가증 발급대장 수령자 날인 누락<br>
+            · 각 부서 인가자 명부 미비치 (인가부서 外 각 부서에도 비치 필요)<br>
+            · 인가증 폐기 시 담당자 서명 누락<br>
+            · 해제 대상자 인가증 미회수</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion">
+        <div class="acc-head" onclick="toggleAcc(this)">
+          <span><span class="acc-icon">🧾</span> 임시직원 관리</span>
+          <span class="acc-arrow">▼</span>
+        </div>
+        <div class="acc-body">
+          <p style="font-size:13px;line-height:1.7;margin-bottom:12px">행정보조문서 수발·문서작성 업무를 임시직원에게 시키고자 할 경우 <strong>사전에 보안담당관 승인 필수</strong>.</p>
+          <table>
+            <tr><th>단계</th><th>내용</th><th>담당</th></tr>
+            <tr><td>승인 요청</td><td>채용 5일 전까지 공문 또는 내부결재<br>(취업 필요성, 보안감독 방안, 업무 내용 포함)</td><td>채용 부서장</td></tr>
+            <tr><td>검토·승인</td><td>내용 검토 후 승인 여부 통보</td><td>보안담당관</td></tr>
+            <tr><td>채용 및 교육</td><td>승인 후 채용 · 보안서약서 징구 · 보안교육 실시 · 교육일지 작성·보관</td><td>채용 부서장</td></tr>
+          </table>
+          <div class="alert danger" style="margin-top:12px">
+            <span class="alert-icon">🚫</span>
+            <div>사전 승인 없이 채용하거나 채용 후 사후 승인을 요청하는 것은 <strong>지적사례</strong>에 해당합니다.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion">
+        <div class="acc-head" onclick="toggleAcc(this)">
+          <span><span class="acc-icon">🌐</span> 외국인 공직자 보안관리 (2024 신설)</span>
+          <span class="acc-arrow">▼</span>
+        </div>
+        <div class="acc-body">
+          <ul class="list">
+            <li>임용 <strong>30일 전</strong> 국가정보원에 신원조사 의뢰</li>
+            <li>신원특이자는 기관장 결재를 거쳐 임용 여부 결정</li>
+            <li>계약서에 기밀 누설 시 손해배상 등 법적 책임 명시 및 서약 집행</li>
+            <li>외국인에게 <strong>상시적 비밀취급 인가 부여 제한</strong> — 반드시 필요한 경우만 일시적 열람 허용</li>
+            <li>퇴직 시 보안서약서 징구 및 자료 무단반출 여부 확인</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ 제3장 문서보안 ══════════ -->
+    <div id="s3" class="section">
+      <div class="section-title">📄 제3장 · 문서보안</div>
+
+      <div class="accordion">
+        <div class="acc-head open" onclick="toggleAcc(this)">
+          <span><span class="acc-icon">🏷️</span> 비밀의 종류와 분류</span>
+          <span class="acc-arrow">▼</span>
+        </div>
+        <div class="acc-body open">
+          <table>
+            <tr><th>등급</th><th>표시</th><th>내용</th></tr>
+            <tr><td><strong>Ⅰ급 비밀</strong></td><td>TOP SECRET</td><td>누설 시 전쟁 유발, 외교 단절 등 치명적 결과</td></tr>
+            <tr><td><strong>Ⅱ급 비밀</strong></td><td>SECRET</td><td>누설 시 국가안전보장에 막대한 지장</td></tr>
+            <tr><td><strong>Ⅲ급 비밀</strong></td><td>CONFIDENTIAL</td><td>누설 시 국가안전보장에 해를 끼칠 우려</td></tr>
+            <tr><td><strong>대외비</strong></td><td>대 외 비</td><td>국가안보 사항 아닌, 직무상 특별한 보호 필요 정보</td></tr>
+          </table>
+          <div style="margin-top:14px"><strong style="font-size:13px">📌 분류 원칙</strong></div>
+          <ul class="list" style="margin-top:8px">
+            <li><strong>과도·과소 분류 금지</strong> — 보호할 수 있는 최저등급으로 분류</li>
+            <li><strong>독립분류 원칙</strong> — 비밀 자체 내용·가치에 따라 독립 분류 (다른 문서 등급 참고 금지)</li>
+            <li>행정상 과오·법령위반 감추기 목적으로 비밀 분류 금지</li>
+            <li>비밀의 제목에 비밀 내용 포함 금지</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="accordion">
+        <div class="acc-head" onclick="toggleAcc(this)">
+          <span><span class="acc-icon">🗄️</span> 비밀의 보관·관리</span>
+          <span class="acc-arrow">▼</span>
+        </div>
+        <div class="acc-body">
+          <table>
+            <tr><th>등급</th><th>보관 방법</th></tr>
+            <tr><td><strong>Ⅰ급 비밀</strong></td><td>금고에 단독 보관 (다른 비밀과 혼합 불가)</td></tr>
+            <tr><td><strong>Ⅱ·Ⅲ급 비밀</strong></td><td>철제 이중 캐비닛 (이중 잠금장치) 보관</td></tr>
+            <tr><td><strong>대외비</strong></td><td>일반문서와 동일 용기 가능, 혼합 보관 불가<br><em style="color:#666">예) 캐비닛 1층 일반문서 / 2층 대외비</em></td></tr>
+          </table>
+          <div class="alert warn" style="margin-top:12px">
+            <span class="alert-icon">⚠️</span>
+            <div>비밀 보관용기 외부에는 비밀임을 나타내는 <strong>표시 금지</strong>. 비밀은 일반문서나 암호자재와 혼합 보관 불가.</div>
+          </div>
+          <div style="margin-top:14px"><strong style="font-size:13px">📋 비밀보관책임자 임무</strong></div>
+          <ul class="list" style="margin-top:8px">
+            <li>비밀의 도난·누설·분실·손괴 방지</li>
+            <li>비밀관리기록부, 비밀열람기록전, 대출부, 접수증철, 암호자재 기록부 기록·유지</li>
+            <li>교체 시 소속 보안담당관 확인 하에 인계·인수 실시</li>
+            <li>비밀관리기록부는 <strong>5년간 보존</strong></li>
+          </ul>
+          <div style="margin-top:14px"><strong style="font-size:13px">🔄 재분류 검토 시기</strong></div>
+          <table style="margin-top:8px">
+            <tr><th>시기</th><th>내용</th></tr>
+            <tr><td>예고문 도래 시</td><td>예고문에 의거 재분류 시기가 도래한 경우</td></tr>
+            <tr><td>사이버·보안진단의 날</td><td>매월 세 번째 수요일, 소유비밀 일제 재분류 검토</td></tr>
+            <tr><td>연 2회 (6월, 12월)</td><td>자체 생산비밀 재분류 검토</td></tr>
+          </table>
+          <div class="alert danger" style="margin-top:12px">
+            <span class="alert-icon">🚫</span>
+            <div>비밀 <strong>원본</strong>은 보호기간이 도래해도 <strong>파기 불가</strong>. 반드시 전문 관리기관(국가기록원 등)에 <strong>이관</strong>하여야 합니다.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion">
+        <div class="acc-head" onclick="toggleAcc(this)">
+          <span><span class="acc-icon">📮</span> 비밀의 접수·발송</span>
+          <span class="acc-arrow">▼</span>
+        </div>
+        <div class="acc-body">
+          <div class="alert info">
+            <span class="alert-icon">ℹ️</span>
+            <div>비밀의 접수·발송 업무는 <strong>Ⅱ급 이상 비밀취급 인가</strong>를 받은 사람만 가능합니다.</div>
+          </div>
+          <div style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div>
+              <strong style="font-size:13px;color:#1a4f8a">📥 접수 시 확인</strong>
+              <ul class="list" style="margin-top:8px">
+                <li>수신 관서 정확 여부</li>
+                <li>예고문 기재 여부</li>
+                <li>비밀열람기록전 첨부 여부</li>
+                <li>접수증 반송</li>
+              </ul>
+            </div>
+            <div>
+              <strong style="font-size:13px;color:#c55a11">📤 발송 시 확인</strong>
+              <ul class="list" style="margin-top:8px">
+                <li>비밀표지·예고문·사본번호 기재 여부</li>
+                <li>비밀열람기록전 첨부 여부</li>
+                <li>접수증 첨부 여부</li>
+                <li>등기우편 발송 시 2중 봉투 사용</li>
+              </ul>
+            </div>
+          </div>
+          <div style="margin-top:12px"><strong style="font-size:13px">👁️ 비밀 열람 원칙</strong></div>
+          <ul class="list" style="margin-top:8px">
+            <li>해당 등급 인가를 받은 사람 중 업무상 직접 관계 있는 사람만 열람</li>
+            <li>열람 전 비밀열람기록전에 소속·직책·인가등급·성명·목적 기재 및 서명</li>
+            <li>결재 시에도 열람기록전 기재·서명 필요</li>
+            <li>비밀 대출은 해당 일과시간 청사 내에 한함</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="accordion">
+        <div class="acc-head" onclick="toggleAcc(this)">
+          <span><span class="acc-icon">🗑️</span> 비밀의 파기</span>
+          <span class="acc-arrow">▼</span>
+        </div>
+        <div class="acc-body">
+          <ul class="list">
+            <li>파기 방법: 파쇄·용해·소각 등으로 원형을 완전히 소멸</li>
+            <li>보관책임자(또는 지정 비밀취급인가자) 참여 하에 처리담당자가 시행</li>
+            <li>비밀관리기록부 확인란에 참여자 파기 확인 서명 필수</li>
+            <li>USB 등 보조기억매체는 완전 삭제 후 파기 (재활용 시 보안담당관 승인)</li>
+          </ul>
+          <div class="alert danger" style="margin-top:12px">
+            <span class="alert-icon">🚫</span>
+            <div>비밀 <strong>원본은 파기 불가</strong> (이관 대상). <strong>사본만 파기 가능</strong>합니다.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion">
+        <div class="acc-head" onclick="toggleAcc(this)">
+          <span><span class="acc-icon">🔒</span> 대외비 관리 (2024 업데이트)</span>
+          <span class="acc-arrow">▼</span>
+        </div>
+        <div class="acc-body">
+          <p style="font-size:13px;line-height:1.7;margin-bottom:12px">국가안전보장 사항은 아니나 직무 수행상 <strong>특별한 보호가 필요한 사항</strong>으로, 정보공개법 제9조 제1항 제3~8호에 해당하는 비공개 정보.</p>
+          <div class="alert warn">
+            <span class="alert-icon">⚠️</span>
+            <div>국가안전보장에 관련되는 비밀 사항은 <strong>반드시 비밀로 분류</strong>해야 합니다. '대외주의'·'비공개' 등으로 편법 분류하는 관행은 감사·점검 시 중점 확인 대상입니다.</div>
+          </div>
+          <div style="margin-top:14px"><strong style="font-size:13px">📌 대외비 관리 원칙</strong></div>
+          <ul class="list" style="margin-top:8px">
+            <li>보호기간 중 일반문서와 별도 구분 보관 (혼합 불가)</li>
+            <li>업무 관계없는 사람의 열람·복제·배부 금지</li>
+            <li>2018.4.3. 이후 생산·접수된 대외비는 <strong>대외비목록대장</strong>에 관리</li>
+            <li>보호기간 만료 시 → 일반문서로 재분류 → 업무관리시스템 등록 → 기록관 이관</li>
+            <li>2017.2.22. 이전 생산 대외비는 기존 예고문대로 처리</li>
+          </ul>
+          <div style="margin-top:12px;padding:12px;background:#f8f9fa;border-radius:8px;font-size:13px">
+            <strong>대외비 표시 예시</strong><br>
+            <div style="border:1.5px solid #c55a11;display:inline-block;padding:6px 20px;margin-top:8px;text-align:center;font-size:13px;color:#c55a11;font-weight:700">
+              대  외  비<br><span style="font-size:11px;font-weight:400">2025. 12. 31. 까지</span>
+            </div>
+            <br><span style="color:#666;font-size:12px;margin-top:6px;display:block">문서 표면 중앙 상단에 붉은색으로 기재 (매 면 표시 불필요)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ 제4장 시설보안 ══════════ -->
+    <div id="s4" class="section">
+      <div class="section-title">🏢 제4장 · 시설보안</div>
+
+      <div class="accordion">
+        <div class="acc-head open" onclick="toggleAcc(this)">
+          <span><span class="acc-icon">🗺️</span> 보호지역 지정·관리</span>
+          <span class="acc-arrow">▼</span>
+        </div>
+        <div class="acc-body open">
+          <table>
+            <tr><th>종류</th><th>내용</th><th>학교 해당 예시</th></tr>
+            <tr>
+              <td><strong>제한지역</strong></td>
+              <td>경비인력으로 감시가 필요한 지역</td>
+              <td>학교 전체 구역</td>
+            </tr>
+            <tr>
+              <td><strong>제한구역</strong></td>
+              <td>비인가자의 접근을 방지하기 위해 안내를 받아 출입</td>
+              <td>교장실, 교무실, 행정실, 문서고, 전산실</td>
+            </tr>
+            <tr>
+              <td><strong>통제구역</strong></td>
+              <td>보안상 매우 중요한 구역, 비인가자 출입 금지</td>
+              <td>비밀합동보관소, 암호장비 설치 구역</td>
+            </tr>
+          </table>
+          <ul class="list" style="margin-top:12px">
+            <li>제한구역·통제구역: <strong>출입통제대장</strong> 비치 및 기록 유지</li>
+            <li>출입문 중앙부 또는 잘 보이는 곳에 구역 표시 (붉은색)</li>
+            <li>보호지역 관리책임자(정·부) 지정 및 표시 부착</li>
+            <li><strong>매월 1회 이상</strong> 자체점검 실시</li>
+          </ul>
+          <div style="margin-top:14px"><strong style="font-size:13px">🔐 일반 사무실 보안관리</strong></div>
+          <ul class="list" style="margin-top:8px">
+            <li>사무실 출입문 항상 잠금 유지, 비밀번호 주기적 교체</li>
+            <li>모든 문서는 잠금장치 있는 서류함에 보관</li>
+            <li>문서는 <strong>반드시 파쇄 후 폐기</strong> (이면지함·쓰레기통 방치 금지)</li>
+            <li>야간·주말 외부인 출입 원칙적 금지 — 부득이한 경우 직원 동행</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="accordion">
+        <div class="acc-head" onclick="toggleAcc(this)">
+          <span><span class="acc-icon">🚪</span> 외부인 방문·출입통제</span>
+          <span class="acc-arrow">▼</span>
+        </div>
+        <div class="acc-body">
+          <ul class="list">
+            <li>출입자 신원·목적·장소 확인 후 방문증 발부</li>
+            <li>방문객은 담당 직원이 퇴청할 때까지 <strong>반드시 동행</strong></li>
+            <li>보안유지 구역(전산실 등) 촬영 금지</li>
+            <li>녹음·촬영은 회의 주관자 승인 후 허용</li>
+            <li>배부 자료는 회의 종료 후 회수·파기</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="accordion">
+        <div class="acc-head" onclick="toggleAcc(this)">
+          <span><span class="acc-icon">💻</span> 영상회의 보안 가이드라인 (2024 신설)</span>
+          <span class="acc-arrow">▼</span>
+        </div>
+        <div class="acc-body">
+          <div class="alert info">
+            <span class="alert-icon">ℹ️</span>
+            <div>교육부 보안업무편람(2024)에 신설된 항목. Zoom·Google Meet 등 <strong>상용 영상회의 시스템 사용 시 사전 보안 협의</strong> 필요.</div>
+          </div>
+          <table style="margin-top:12px">
+            <tr><th>단계</th><th>분야</th><th>보안 조치</th></tr>
+            <tr>
+              <td rowspan="2"><strong>회의 준비</strong></td>
+              <td>인원·시설</td>
+              <td>보안담당자 지정, 참석자 사전 보안교육, 비밀취급인가 확인, 가림막 설치</td>
+            </tr>
+            <tr>
+              <td>사이버·도청</td>
+              <td>자체 도청 점검, 백신·보안 업데이트 확인</td>
+            </tr>
+            <tr>
+              <td rowspan="2"><strong>회의 진행</strong></td>
+              <td>인원·시설</td>
+              <td>비인가자 출입 통제, 개인 카메라·녹음기 반입 금지, 휴식 시 카메라·마이크 차단</td>
+            </tr>
+            <tr>
+              <td>문서</td>
+              <td>문서 전송 시 반드시 업무용 이메일 사용</td>
+            </tr>
+            <tr>
+              <td><strong>회의 종료</strong></td>
+              <td>문서·사이버</td>
+              <td>방치 문서 확인, 불필요 문서 파기, 전산장비 관련 자료 완전 삭제</td>
+            </tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ 제5장 보안교육 ══════════ -->
+    <div id="s5" class="section">
+      <div class="section-title">🎓 제5장 · 보안교육 및 자체점검</div>
+
+      <div class="accordion">
+        <div class="acc-head open" onclick="toggleAcc(this)">
+          <span><span class="acc-icon">📚</span> 보안교육 종류 및 주기</span>
+          <span class="acc-arrow">▼</span>
+        </div>
+        <div class="acc-body open">
+          <table>
+            <tr><th>교육 종류</th><th>대상</th><th>시기·주기</th></tr>
+            <tr><td><strong>정기 보안교육</strong></td><td>전체 교직원</td><td><strong>반기별 1회 이상</strong> (연 2회)</td></tr>
+            <tr><td><strong>신규·전입자 교육</strong></td><td>신규 채용·전입 직원 (임시직원 포함)</td><td><strong>임용·전입 후 5일 이내</strong></td></tr>
+            <tr><td><strong>비밀취급인가자 교육</strong></td><td>비밀·암호자재취급인가자</td><td>인가 시 기초교육</td></tr>
+            <tr><td><strong>공무 국외출장자 교육</strong></td><td>해외출장 예정 직원</td><td>출장 전</td></tr>
+            <tr><td><strong>수시 교육</strong></td><td>전체 교직원</td><td>필요 시 (보안사고 사례 등)</td></tr>
+          </table>
+          <div style="margin-top:14px"><strong style="font-size:13px">📁 교육 결과 기록·보관 기간</strong></div>
+          <table style="margin-top:8px">
+            <tr><th>자료</th><th>보관 기간</th></tr>
+            <tr><td>보안서약서</td><td>비밀·암호자재취급 해제 시까지</td></tr>
+            <tr><td>비밀열람기록전, 접수증철, 배부처 현황</td><td>보호기간 만료 후 <strong>5년</strong></td></tr>
+            <tr><td>비밀관리기록부, 비밀접수·발송대장, 비밀대출부</td><td><strong>5년</strong></td></tr>
+            <tr><td>암호자재 관리기록부, 증명서</td><td>반납·파기 후 <strong>5년</strong></td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="accordion">
+        <div class="acc-head" onclick="toggleAcc(this)">
+          <span><span class="acc-icon">💡</span> 사이버·보안 진단의 날</span>
+          <span class="acc-arrow">▼</span>
+        </div>
+        <div class="acc-body">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;padding:12px 16px;background:var(--primary-pale);border-radius:8px">
+            <div style="font-size:32px">📅</div>
+            <div>
+              <div style="font-size:15px;font-weight:700;color:var(--primary)">매월 세 번째 수요일</div>
+              <div style="font-size:12px;color:var(--gray)">공휴일인 경우 익일에 실시</div>
+            </div>
+          </div>
+          <div class="alert success">
+            <span class="alert-icon">✅</span>
+            <div>유치원, 초등학교, 중학교, 고등학교의 경우 <strong>시·도교육감의 승인을 받아 생략 가능</strong>합니다.</div>
+          </div>
+          <div style="margin-top:12px"><strong style="font-size:13px">📋 자체점검 내용</strong></div>
+          <ul class="list" style="margin-top:8px">
+            <li>비밀취급인가자 현황 파악 (명단, 인사기록 대조)</li>
+            <li>소유비밀 일제 정리 및 재분류 검토</li>
+            <li>PC 보안진단 (백신·보안패치 업데이트 여부)</li>
+            <li>외래인 출입통제 강화</li>
+            <li>암호자재 보유현황 확인 및 정상동작 점검</li>
+            <li>분야별·요소별 보안관리 실태 진단</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="accordion">
+        <div class="acc-head" onclick="toggleAcc(this)">
+          <span><span class="acc-icon">🔍</span> 보안조사(감사)</span>
+          <span class="acc-arrow">▼</span>
+        </div>
+        <div class="acc-body">
+          <table>
+            <tr><th>구분</th><th>주기</th><th>내용</th></tr>
+            <tr><td><strong>상급기관 감사</strong></td><td>각급학교 <strong>4년</strong> 주기</td><td>경기도교육청 또는 교육지원청 실시</td></tr>
+            <tr><td><strong>자체 보안점검</strong></td><td><strong>연 2회 이상</strong> (수시)</td><td>보안담당관 주관</td></tr>
+            <tr><td><strong>진단의 날</strong></td><td>매월 세 번째 수요일</td><td>PC·문서·인원 등 종합 점검</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ 제6장 보안사고 ══════════ -->
+    <div id="s6" class="section">
+      <div class="section-title">🚨 제6장 · 보안사고 처리</div>
+
+      <div class="accordion">
+        <div class="acc-head open" onclick="toggleAcc(this)">
+          <span><span class="acc-icon">⚡</span> 보안사고 유형</span>
+          <span class="acc-arrow">▼</span>
+        </div>
+        <div class="acc-body open">
+          <div class="card-grid" style="margin:0">
+            <div style="background:#fce8e6;border-radius:8px;padding:14px;border-left:4px solid var(--red)">
+              <div style="font-size:20px;margin-bottom:6px">📋</div>
+              <div style="font-weight:700;font-size:13px;color:var(--red)">비밀 누설</div>
+              <div style="font-size:12px;color:var(--gray);margin-top:4px">비밀문서 내용을 비인가자에게 알린 경우</div>
+            </div>
+            <div style="background:#fce8e6;border-radius:8px;padding:14px;border-left:4px solid var(--red)">
+              <div style="font-size:20px;margin-bottom:6px">🔍</div>
+              <div style="font-weight:700;font-size:13px;color:var(--red)">비밀 분실</div>
+              <div style="font-size:12px;color:var(--gray);margin-top:4px">비밀문서·인가증을 분실한 경우</div>
+            </div>
+            <div style="background:#fce8e6;border-radius:8px;padding:14px;border-left:4px solid var(--red)">
+              <div style="font-size:20px;margin-bottom:6px">🚪</div>
+              <div style="font-weight:700;font-size:13px;color:var(--red)">보호지역 무단 침입</div>
+              <div style="font-size:12px;color:var(--gray);margin-top:4px">승인 없이 제한·통제구역 접근·출입</div>
+            </div>
+            <div style="background:#fce8e6;border-radius:8px;padding:14px;border-left:4px solid var(--red)">
+              <div style="font-size:20px;margin-bottom:6px">💥</div>
+              <div style="font-weight:700;font-size:13px;color:var(--red)">시설·장비 파괴</div>
+              <div style="font-size:12px;color:var(--gray);margin-top:4px">국가보안시설·보호장비 파괴 또는 기능 침해</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion">
+        <div class="acc-head" onclick="toggleAcc(this)">
+          <span><span class="acc-icon">📢</span> 보안사고 보고 절차</span>
+          <span class="acc-arrow">▼</span>
+        </div>
+        <div class="acc-body">
+          <div class="alert danger">
+            <span class="alert-icon">🚫</span>
+            <div><strong>보안사고 발생 즉시 보고!</strong><br>은닉·지연 보고 시 관계자 및 상급감독자도 <strong>엄중문책 또는 징계</strong> 조치됩니다. 보안사고 조사 종결까지 <strong>비공개</strong> 처리.</div>
+          </div>
+          <div class="steps" style="margin-top:16px;flex-direction:column;align-items:flex-start">
+            <div style="display:flex;align-items:center;gap:8px;width:100%">
+              <div class="step" style="min-width:120px">① 사고 발견자</div>
+              <span class="step-arrow">→</span>
+              <div style="font-size:13px">부서장(학교 내)</div>
+            </div>
+            <div style="border-left:2px dashed var(--primary);height:12px;margin-left:60px"></div>
+            <div style="display:flex;align-items:center;gap:8px;width:100%">
+              <div class="step" style="min-width:120px">② 부서장</div>
+              <span class="step-arrow">→</span>
+              <div style="font-size:13px">학교 보안담당관</div>
+            </div>
+            <div style="border-left:2px dashed var(--primary);height:12px;margin-left:60px"></div>
+            <div style="display:flex;align-items:center;gap:8px;width:100%">
+              <div class="step" style="min-width:120px">③ 보안담당관</div>
+              <span class="step-arrow">→</span>
+              <div style="font-size:13px">학교장</div>
+            </div>
+            <div style="border-left:2px dashed var(--primary);height:12px;margin-left:60px"></div>
+            <div style="display:flex;align-items:center;gap:8px;width:100%">
+              <div class="step" style="min-width:120px">④ 학교장</div>
+              <span class="step-arrow">→</span>
+              <div style="font-size:13px">교육지원청 보안담당관 경유</div>
+            </div>
+            <div style="border-left:2px dashed var(--primary);height:12px;margin-left:60px"></div>
+            <div style="display:flex;align-items:center;gap:8px;width:100%">
+              <div class="step" style="min-width:120px">⑤ 교육지원청</div>
+              <span class="step-arrow">→</span>
+              <div style="font-size:13px">경기도교육청 보안담당관</div>
+            </div>
+            <div style="border-left:2px dashed var(--primary);height:12px;margin-left:60px"></div>
+            <div style="display:flex;align-items:center;gap:8px;width:100%">
+              <div class="step" style="min-width:120px">⑥ 교육청</div>
+              <span class="step-arrow">→</span>
+              <div style="font-size:13px">교육부장관 → 국가정보원장</div>
+            </div>
+          </div>
+          <div style="margin-top:16px"><strong style="font-size:13px">📋 보고 내용</strong></div>
+          <ul class="list" style="margin-top:8px">
+            <li>사고의 일시·장소</li>
+            <li>사고 내용 (비밀 등급, 건명, 누설·분실 경위 등)</li>
+            <li>조치 사항</li>
+            <li>향후 재발 방지 대책</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ 체크리스트 ══════════ -->
+    <div id="check" class="section">
+      <div class="section-title">✅ 보안업무 자체점검 체크리스트</div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+        <div style="font-size:13px;color:var(--gray)">항목을 클릭하면 완료 처리됩니다.</div>
+        <div style="display:flex;gap:8px">
+          <button onclick="checkAll(true)" style="padding:6px 14px;background:var(--primary);color:white;border:none;border-radius:6px;cursor:pointer;font-family:inherit;font-size:12px">전체 선택</button>
+          <button onclick="checkAll(false)" style="padding:6px 14px;background:#eee;color:var(--gray);border:none;border-radius:6px;cursor:pointer;font-family:inherit;font-size:12px">전체 해제</button>
+        </div>
+      </div>
+
+      <div id="progress-text" style="font-size:13px;margin-bottom:4px;color:var(--primary)">진행률: <strong id="prog-num">0</strong> / <strong id="prog-total">17</strong></div>
+      <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+
+      <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden">
+        <div class="check-section-title">👤 인원보안</div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><label>보안담당관·분임보안담당관 지정 현황 확인</label></div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><label>비밀취급인가 현황 및 각 부서 인가대장 비치 여부</label></div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><label>인가증 발급대장 수령자 날인(서명) 여부</label></div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><label>임시직원 보안 사전 승인 및 서약서 보관 여부</label></div>
+
+        <div class="check-section-title">📄 문서보안</div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><label>비밀관리기록부 정확한 기록·유지 여부</label></div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><label>비밀 보관용기(철제 이중 캐비닛) 적정 여부</label></div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><label>비밀열람기록전 첨부·보관 여부</label></div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><label>대외비목록대장 작성·관리 여부</label></div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><label>예고문 기재 및 재분류 검토 여부 (연 2회)</label></div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><label>안전반출 및 파기계획 수립·비치 여부</label></div>
+
+        <div class="check-section-title">🏢 시설보안</div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><label>보호지역 지정·표시 및 출입통제대장 비치 여부</label></div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><label>보호지역 월 1회 자체점검 실시 여부</label></div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><label>문서 파쇄기 운용 및 폐기물 관리 적정 여부</label></div>
+
+        <div class="check-section-title">🎓 보안교육</div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><label>전 직원 반기별 1회 이상 보안교육 실시 여부</label></div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><label>신규·전입자 5일 이내 보안교육 실시 여부</label></div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><label>보안교육일지 및 서약서 보관 여부</label></div>
+        <div class="check-item" onclick="toggleCheck(this)"><input type="checkbox"><label>사이버·보안 진단의 날 실시(또는 교육감 승인 생략) 여부</label></div>
+      </div>
+    </div>
+
+    <!-- ══════════ 연간일정 ══════════ -->
+    <div id="cal" class="section">
+      <div class="section-title">📅 보안업무 연간 주요 일정</div>
+      <div class="cal-grid">
+        <div class="cal-card">
+          <div class="cal-head">📅 연중 · 매월</div>
+          <div class="cal-body">
+            · 사이버·보안 진단의 날<br>
+            &nbsp;&nbsp;<em>(세 번째 수요일, 학교는 생략 가능)</em><br>
+            · 암호자재 점검
+          </div>
+        </div>
+        <div class="cal-card">
+          <div class="cal-head">🔄 연중 · 수시</div>
+          <div class="cal-body">
+            · 비밀취급인가·해제<br>
+            &nbsp;&nbsp;<em>(인사발령 시)</em><br>
+            · 임시직원 취업 승인<br>
+            &nbsp;&nbsp;<em>(채용 5일 전)</em>
+          </div>
+        </div>
+        <div class="cal-card">
+          <div class="cal-head green">📊 상반기 · 6월</div>
+          <div class="cal-body">
+            · 비밀소유 현황 조사<br>
+            · 비밀 재분류 검토<br>
+            · 전 직원 정기 보안교육<br>
+            · 자체 보안점검 (1차)
+          </div>
+        </div>
+        <div class="cal-card">
+          <div class="cal-head orange">📊 하반기 · 12월</div>
+          <div class="cal-body">
+            · 비밀소유 현황 조사<br>
+            · 비밀 재분류 검토<br>
+            · 전 직원 정기 보안교육<br>
+            · 자체 보안점검 (2차)
+          </div>
+        </div>
+        <div class="cal-card">
+          <div class="cal-head gray">📋 9월 30일까지</div>
+          <div class="cal-body">
+            · 자체 보안업무 수행실적<br>
+            &nbsp;&nbsp;종합평가<br>
+            &nbsp;&nbsp;<em>(전년 9월 ~ 당해 8월 기준)</em>
+          </div>
+        </div>
+        <div class="cal-card">
+          <div class="cal-head gray">📌 보호기간 만료 시</div>
+          <div class="cal-body">
+            · 대외비 일반문서 재분류<br>
+            · 업무관리시스템 등록<br>
+            · 기록관 이관
+          </div>
+        </div>
+        <div class="cal-card">
+          <div class="cal-head gray">👥 인사발령 시</div>
+          <div class="cal-body">
+            · 비밀보관책임자 인계·인수<br>
+            &nbsp;&nbsp;<em>(보안담당관 확인)</em><br>
+            · 비밀취급인가·해제<br>
+            · 암호자재 인계·인수
+          </div>
+        </div>
+        <div class="cal-card">
+          <div class="cal-head" style="background:#1f6b75">🆕 신규·전입자</div>
+          <div class="cal-body">
+            · 임용·전입 후 <strong>5일 이내</strong><br>
+            &nbsp;&nbsp;보안교육 실시<br>
+            · 비밀취급인가 예정자:<br>
+            &nbsp;&nbsp;교육 후 인가
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title" style="margin-top:24px">📊 보안 감사 주기</div>
+      <table>
+        <tr><th>기관</th><th>감사 주기</th><th>감사 기관</th></tr>
+        <tr><td>본청</td><td>1년</td><td>국가정보원 / 상급기관</td></tr>
+        <tr><td>교육지원청 및 직속기관</td><td>2년</td><td>경기도교육청</td></tr>
+        <tr><td><strong>각급학교</strong></td><td><strong>4년</strong></td><td>교육지원청 또는 경기도교육청</td></tr>
+      </table>
+    </div>
+
+  </main>
+</div>
+
+<script>
+// ── 섹션 전환 ──
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+  document.querySelectorAll('.q-btn').forEach(b => b.classList.remove('active'));
+  const map = { home:'home', s1:'s1', s2:'s2', s3:'s3', s4:'s4', s5:'s5', s6:'s6', check:'check', cal:'cal' };
+  document.querySelectorAll('nav a').forEach(a => {
+    if (a.getAttribute('onclick') && a.getAttribute('onclick').includes("'"+id+"'")) a.classList.add('active');
+  });
+  document.querySelectorAll('.q-btn').forEach(b => {
+    if (b.getAttribute('onclick') && b.getAttribute('onclick').includes("'"+id+"'")) b.classList.add('active');
+  });
+  window.scrollTo(0, 0);
+}
+
+// ── 아코디언 ──
+function toggleAcc(head) {
+  const body = head.nextElementSibling;
+  const isOpen = head.classList.contains('open');
+  head.classList.toggle('open', !isOpen);
+  body.classList.toggle('open', !isOpen);
+}
+
+// ── 체크리스트 ──
+function toggleCheck(item) {
+  const cb = item.querySelector('input');
+  cb.checked = !cb.checked;
+  item.classList.toggle('checked', cb.checked);
+  updateProgress();
+}
+
+function updateProgress() {
+  const all = document.querySelectorAll('.check-item input');
+  const checked = document.querySelectorAll('.check-item input:checked').length;
+  const total = all.length;
+  document.getElementById('prog-num').textContent = checked;
+  document.getElementById('prog-total').textContent = total;
+  document.getElementById('prog-fill').style.width = (checked / total * 100) + '%';
+}
+
+function checkAll(val) {
+  document.querySelectorAll('.check-item').forEach(item => {
+    item.querySelector('input').checked = val;
+    item.classList.toggle('checked', val);
+  });
+  updateProgress();
+}
+
+// 초기화
+document.addEventListener('DOMContentLoaded', updateProgress);
+</script>
+</body>
+</html>
